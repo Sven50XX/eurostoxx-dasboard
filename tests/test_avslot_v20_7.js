@@ -42,7 +42,8 @@ const hulpTxt=(v,id)=>v.$(id+'-h').textContent;
   t('T1 bron VSTOXX + link',hulpTxt(v,'vx').startsWith('slot di 27-10 · Börse Frankfurt (voorlopig) · VSTOXX op Börse Frankfurt'),hulpTxt(v,'vx'));
   t('T1 link blijft een link',!!v.$('vx-h').querySelector('a[href="https://live.deutsche-boerse.com/indices/euro-stoxx-50-volatility-vstoxx?mic=XFRA"]'));
   t('T1 zin',v.$('zin').textContent==='Niets doen. Geen signaal.',v.$('zin').textContent);
-  t('T1 marge 69,1% bij de voorbeeldpositie',v.$('laag3').textContent.includes('ja, ≈ 69,1%'),v.$('laag3').textContent.slice(0,400));
+  // patch C (bug #115): noemer zoals Saxo (kas − € 1,11 per contract − waarde PUT's); was 69,1% met kas min netto premie
+  t('T1 marge 68,8% bij de voorbeeldpositie',v.$('laag3').textContent.includes('ja, ≈ 68,8%'),v.$('laag3').textContent.slice(0,400));
   const g=JSON.parse(v.w.localStorage.getItem('oesx_s33_avond')||'{}');
   t('T1 avondmeting onthouden',g['2026-10-27']&&g['2026-10-27'].signaal===false&&g['2026-10-27'].slot===6164.69,g);
   t('T1 query alleen vandaag',v.log.some(u=>u.includes('index_dagkoersen?select=datum,index_slot,bron,opgeslagen_op&datum=eq.2026-10-27')),v.log);

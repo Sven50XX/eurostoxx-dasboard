@@ -370,19 +370,20 @@ body.uitgelogd .tabbalk button[data-tab=vrijdag],body.uitgelogd .tabbalk button[
     <div class="wp-r"><span>Na een vrijdag met instapverbod</span><span>Instappen mag; wees alert.</span></div>
   </div>
   <details class="wp-k" id="wp-waarom"><summary style="font:600 16px var(--tekst);cursor:pointer">Wat als de index overdag hard zakt?</summary>
-    <p class="wp-tn wp-oud">Gerekend met de oude margefactor 0,9007; herrekening volgt.</p>
+    <!-- v20.7 (CEO 29-11-2026): tabel en voorbeeld hieronder staan uit (hidden) tot de nieuwe crisisberekening met "Saxo sluit tot ± 90%". -->
     <!-- sessie 49 (CEO: GO): nieuwe tekst. Telling: s49_saxo14.py (Saxo laten sluiten en blijven zitten = week8L zonder grens; zelf alles terugkopen = op het eerste Saxo-moment alles terug), voorbeeld: s49_detail.py [model] -->
-    <p>De index zakt overdag hard. Komt je marge op 125%, dan sluit Saxo zelf ongeveer een vijfde van je contracten. Dat kost geld. De rest blijft staan.</p>
+    <p>De index zakt overdag hard. Komt je marge op 125%, dan sluit Saxo zelf contracten tot je marge rond 90% is. Bij 125% is dat ± 28% van je contracten; hoe hoger je marge, hoe meer. Dat kost geld. De rest blijft staan.</p>
     <p>Wij laten dat gebeuren en blijven zitten. 's Avonds kijk je naar de regel. Sloot de index op of onder je Exit, én staat de VSTOXX 4 punten of meer boven het slot van je instapvrijdag? Dan kijk je de volgende ochtend om 09:05. Staat de index dan nog op of onder je Exit, dan koop je alles terug.</p>
-    <p><b>Waarom? De 14 weken sinds 2012 waarin Saxo zelf sloot</b> [model]:</p>
-    <table class="wp-tab wt-vgl" id="wp-tab-vgl"><tr><th></th><th>Saxo laten sluiten, blijven zitten</th><th>Zelf alles terugkopen</th></tr>
+    <p class="wp-tn">De voorbeelden worden opnieuw gerekend met ‘Saxo sluit tot ± 90%’.</p>
+    <p hidden><b>Waarom? De 14 weken sinds 2012 waarin Saxo zelf sloot</b> [model]:</p>
+    <table class="wp-tab wt-vgl" id="wp-tab-vgl" hidden><tr><th></th><th>Saxo laten sluiten, blijven zitten</th><th>Zelf alles terugkopen</th></tr>
       <tr><td>In hoeveel weken het beter was</td><td>13</td><td>1 (Iran)</td></tr>
       <tr><td>Weken met meer dan 3% verlies</td><td>1 (Iran, 8,7%)</td><td>6</td></tr>
       <tr><td>Slechtste week</td><td>8,7% (Iran)</td><td>14,8% (Chinese beurscrash)</td></tr>
     </table>
-    <details class="wp-tk" id="wp-t14"><summary><span class="wt-t">Toon de 14 weken</span><span class="wt-v">Verberg de 14 weken</span></summary><div class="wp-tw" id="wp-t14-tab"></div></details>
-    <p><b>Voorbeeld: de Chinese beurscrash, 2015</b> [koersen: feit · premies: model]</p>
-    <table class="wp-tab wt-vb" id="wp-tab-vb"><tr><th>Moment</th><th>Wat er gebeurt</th></tr>
+    <details class="wp-tk" id="wp-t14" hidden><summary><span class="wt-t">Toon de 14 weken</span><span class="wt-v">Verberg de 14 weken</span></summary><div class="wp-tw" id="wp-t14-tab"></div></details>
+    <p hidden><b>Voorbeeld: de Chinese beurscrash, 2015</b> [koersen: feit · premies: model]</p>
+    <table class="wp-tab wt-vb" id="wp-tab-vb" hidden><tr><th>Moment</th><th>Wat er gebeurt</th></tr>
       <tr><td>Vr 21 aug, instap</td><td>Index 3.247, VSTOXX 30,2. Strike 2.905 (P99, 10,5% onder de index). Exit 2.995 (7,8% onder de index). Je ontvangt 3,0% premie.</td></tr>
       <tr><td>Ma 24 aug, overdag</td><td>De index zakt hard. Bij 2.996 (−7,7%), vrijwel op je Exit, sluit Saxo een vijfde van je contracten. Dat kost je 3,7%. Laagste punt die dag: 2.973 (−8,4%), nog boven je strike.</td></tr>
       <tr><td>Ma 24 aug, slot</td><td>De index herstelt dezelfde dag nog: 3.073 (−5,4%), boven je Exit. De regel geeft geen signaal.</td></tr>
@@ -579,8 +580,13 @@ const expVan=d=>{const e=new Date(d);e.setDate(e.getDate()+7);e.setHours(12,0,0,
 function Nd(x){const z=Math.abs(x)/Math.SQRT2,t=1/(1+0.3275911*z);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-z*z);return x>=0?0.5*(1+y):0.5*(1-y)}
 function ow(S,v){const T=3.77/365,s=v/100*(1+0.075*Math.abs(S-K)/S*100),sT=s*Math.sqrt(T),d1=(Math.log(S/K)+0.5*s*s*T)/sT,d2=d1-sT;return K*Nd(-d2)-S*Nd(-d1)}
 const mpc=S=>10*Math.max(0.05*K,K-0.8999*S);      // v20.5: B157 (20-10-2026), S × (1 − 0,1001); geschiedenis: tot v20.4 0,9007
-function marge(S,v){if(KAS==null)return NaN;const no=KAS-N_C*10*ow(S,v);return no>0?N_C*mpc(S)/no:Infinity}
-function rest(S,v){if(KAS==null)return NaN;return Math.floor(0.99*KAS/(mpc(S)+0.99*10*ow(S,v)))}
+// v20.7 (bug #115, CEO-GO 29-11-2026): de noemer zoals Saxo hem rekent = kas uit de Saxo-app − € 1,11 per contract − waarde van de PUT's.
+// Bewaakt: de premie telt niet twee keer (vroeger KAS = kas min netto premie, én de premie in de optiewaarde). Routebewijs vr 27-11: 59,26% = Saxo.
+const SAXO_DOEL=0.90;                              // Saxo sluit tot je marge rond 90% is (CEO 29-11-2026; di 03-03 en vr 20-11 ± 89%)
+const saxoNoemer=(S,v)=>KAS_APP-N_C*KOSTEN-N_C*10*ow(S,v);
+function marge(S,v){if(KAS==null)return NaN;const no=saxoNoemer(S,v);return no>0?N_C*mpc(S)/no:Infinity}
+// Na een sluiting door Saxo blijft de noemer gelijk (kas en waarde van de PUT's dalen evenveel); er blijven er hooguit SAXO_DOEL × noemer ÷ onderpand staan.
+function rest(S,v){if(KAS==null)return NaN;const no=saxoNoemer(S,v);return no>0?Math.floor(SAXO_DOEL*no/mpc(S)):0}
 // Saxo-koers: marge 125% op de drempel (slot + 4), tussen strike en slot. null = geen getal.
 function saxoKoers(){if(marge(SLOT,DREMPEL)>=1.25||marge(K+1,DREMPEL)<1.25)return null;
  let a=K+1,b=SLOT;for(let i=0;i<80;i++){const m=(a+b)/2;if(marge(m,DREMPEL)>=1.25)a=m;else b=m}return(a+b)/2}
@@ -671,7 +677,7 @@ function bewaar(k,w){geh[k]=w;try{localStorage.setItem(GEH_KEY,JSON.stringify(ge
 // in: moment, datum, invoer {k,v,gk,gv}, geheugen · uit: zin, kleur, waarom, alarm, vraag om gisteren, wat te onthouden
 const opExit=k=>k<=EXIT_R;
 // CEO-tekst (sessie 29, Skill A §24.12): de regel is feit, de aantallen zijn model
-const saxoTekst=(sluit,rst)=>'Marge 125% of hoger: Saxo liquideert. Saxo sluit ≈ '+sluit+' contracten. De rest (≈ '+rst+') laat je staan.';
+const saxoTekst=(sluit,rst)=>'Marge 125% of hoger: Saxo grijpt in en sluit contracten tot je marge rond 90% is. Bij 125% is dat ± 28% van je contracten; hoe hoger je marge, hoe meer. Dan: Saxo sluit ≈ '+sluit+' contracten, de andere ≈ '+rst+' laat Saxo staan.';
 const ALARMTEKST='Alarm: onrustige markt. Niets doen buiten de vaste regels.';   // B93                         // beslissing op de onafgeronde Exit (§9.11)
 function beoordeel(mom,d,x,g0){
  const r={zin:'',kleur:'',waarom:[],alarm:false,vraagGisteren:false,bewaar:null,vstTelt:true,gistTxt:''};
@@ -679,7 +685,7 @@ function beoordeel(mom,d,x,g0){
  r.alarm=(x.v!=null&&x.v>=ALARM);                 // alarm, géén terugkoop (B81/B93)
  const premieZin='Zo blijft je premie staan: '+eur(NETTO)+' netto'+(pctKas==null?' ('+KAS_ONB+').':', +'+nf(pctKas,2)+'% van je kas.');
  const saxoZin=(S,v)=>{const m=marge(S,v);if(!(m>=1.25))return null;const rst=Math.min(N_C,rest(S,v));
-   return saxoTekst(N_C-rst,rst)+' Nu ≈ '+nf(Math.ceil(m*1000)/10,1)+'% (model). Je schrijft er nooit bij.'};
+   return saxoTekst(N_C-rst,rst)+' Je marge nu ≈ '+nf(Math.ceil(m*1000)/10,1)+'% (model). Je schrijft er nooit bij.'};
  if(mom==='verlopen'){r.zin='Je week is afgerekend.';r.kleur='rustig';r.vstTelt=false;
    r.waarom=['De PUT\u2019s zijn vrijdag '+dm(EXP)+' om 12:00 afgerekend op het gemiddelde van 11:50–12:00.',vrijdagOpen(d)?'Ingestapt? Vul je nieuwe positie in op het tabblad Vrijdag.':'Nieuwe instap vrijdag 15:00–16:30, via de rekentool. Daarna, na 17:30, het tabblad Vrijdag.'];return r}
  if(mom==='weekend'){r.zin='Niets doen. De markt is dicht.';r.kleur='rustig';r.vstTelt=false;
@@ -1353,7 +1359,7 @@ function vrControle(x,stOk,vrDatum){
  h+=R('Exit',nf(EXIT_T,1)+'<br><span class="vr-zacht">'+afst(SLOT,EXIT_T)+' vanaf slot</span>','regel');
  h+=R('VSTOXX-drempel',vf(DREMPEL)+'<br><span class="vr-zacht">slot + 4</span>','regel');
  h+=R('Saxo liquideert',SAXO_T==null?'geen getal':saxoToon()+'<br><span class="vr-zacht">'+afst(SLOT,SAXO_T)+' vanaf slot</span>','model');
- h+='</table><p class="vr-zacht" style="margin:8px 0 0">Saxo-koers gerekend met kas € '+KAS.toLocaleString('nl-NL')+': je kas min je netto premie, zoals de rekentool.</p>';
+ h+='</table><p class="vr-zacht" style="margin:8px 0 0">Saxo-koers gerekend zoals Saxo: je kas '+eur(KAS_APP)+' min € 1,11 per contract min wat je PUT\u2019s waard zijn (model). De rekentool rekende vóór je order: met de VSTOXX van 16:25, zijn advies en zonder je premie. Daarom ligt zijn rode kaart een paar punten anders.</p>';
  zetPositie(oud);
  return{ok:true,html:h,positie:positie};
 }
@@ -1858,10 +1864,10 @@ function vraagKas(pos,kas){
  kasVenster(pos,false,kas);
 }
 // v20.2 (bug #107): modelmarge op het slot en het VSTOXX-slot voor een kas die nog niet bewaard is.
-// Zelfde som als marge() (Skill A §23.11) met de rekenkas van zetPositie (B96); ow() en mpc() lezen de strike uit K, die staat hier even op die van pos.
+// Zelfde som als marge(): noemer zoals Saxo (kas − € 1,11 per contract − waarde van de PUT's, bug #115); ow() en mpc() lezen de strike uit K, die staat hier even op die van pos.
 function kasMarge(pos,kasApp){
  const k0=K;K=pos.K;
- try{const no=Math.round(kasApp-nNetto(pos.n,pos.premie))-pos.n*10*ow(pos.slot,pos.vslot);return no>0?pos.n*mpc(pos.slot)/no:Infinity}
+ try{const no=kasApp-pos.n*KOSTEN-pos.n*10*ow(pos.slot,pos.vslot);return no>0?pos.n*mpc(pos.slot)/no:Infinity}
  finally{K=k0}
 }
 // De vraag bij een marge boven 100% (bug #107), voor het kasvenster en het tabblad Vrijdag.
