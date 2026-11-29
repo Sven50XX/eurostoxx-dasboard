@@ -183,6 +183,9 @@ const hulpTxt=(v,id)=>v.$(id+'-h').textContent;
   t('T20 geen schermtekst v20.6',!/Dashboard v20\.6|toont v20\.6/.test(HTML));
   t('T20 geen stoxx.com meer',!HTML.includes('stoxx.com'));
   t('T20 gedeeld B165-blok ongewijzigd (commentaar)',HTML.includes('// Dit blok staat WOORDELIJK gelijk in rekentool v12.2 en dashboard v20.5; een test vergelijkt beide.'))}
+ // ---------- T21: label marge (patch B, CEO-wens sessie 111) ----------
+ {t('T21 label marge na instap, volle breedte',HTML.includes('<div class="veld breed"><label for="vr-marge">Marge bij Saxo, direct na je instap (%)</label>'));
+  t('T21 oud label weg',!HTML.includes('>Marge bij Saxo (%)</label>'))}
  console.log(ok+'/'+(ok+fout)+' tests geslaagd');
  if(fout){console.log(F.join('\n'));process.exit(1)}
  process.exit(0);
