@@ -6,7 +6,10 @@
 <meta name="color-scheme" content="light dark">
 <title>OESX Rekentool v12.4</title>
 <!-- v12.4 — projectchat sessie 112 (CEO-GO 29/11/2026): bouwronde volgens claude/BOUWPLAN_keuzes_v12_4_v20_7_s112.md
-     (A Börse-link · E drie keuzeknoppen). Strike checken blijft byte-gelijk aan v12.3 (CEO 29/11/2026 11:45). -->
+     (A Börse-link · E drie keuzeknoppen). Strike checken blijft byte-gelijk aan v12.3 (CEO 29/11/2026 11:45).
+     E (projectchat sessie 114, CEO-GO 29/11/2026 14:33): knoppen Defensief · P99 · 40% | Standaard · P99 · 75% ★ | P99,9 · 75%,
+     met een zin onder de knop; marge-norm = de kleinste van je knop en de spelregel (75%, na een sprong 60%); je keuze geldt
+     alleen op de dag dat je hem koos; uitleg u5 over het verschil. P97 en P98 alleen nog als informatie (Strike checken, Achtergrond). -->
 <!-- v12.3 — sessie 97 (GO CEO/architect 24/10/2026): alleen CSS. Het label in een rij van de advieskaart mag weer afbreken;
      "Max. contracten bij 60% (sprong)" bleef op één regel staan en duwde de kaart (en de pagina) breder dan de iPhone.
      De waarde neemt de rest van de rij (flex 1 1 0), zodat een label alleen afbreekt als het naast de waarde niet past. -->
@@ -85,6 +88,12 @@ h3 { font-size: 17px; font-weight: 600; margin: 18px 0 8px; }
 .segment button.aan { background: var(--gekozen); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.14); }
 .segment button:focus-visible, .tekstknop:focus-visible, summary:focus-visible, .uitleg-toggle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .kant-segment { margin-bottom: 16px; }
+/* v12.4 E — keuzeknoppen: naam boven de P, op de iPhone naast elkaar */
+#p-tab-section .segment button { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25; }
+#p-tab-section .segment .k-naam { font-size: 13px; color: var(--tekst2); }
+#p-tab-section .segment .k-p { white-space: nowrap; }
+#p-tab-section .segment button.aan .k-naam { color: var(--tekst); }
+.keuze-zin { font-size: 15px; color: var(--tekst2); margin: 8px 0 0; }
 
 /* Stap 2 — advieskaarten */
 .regime-regel { font-size: 15px; color: var(--tekst2); margin-bottom: 12px; }
@@ -179,11 +188,11 @@ footer { text-align: center; font-size: 15px; color: var(--tekst2); margin-top: 
   <div class="p-blok" id="p-tab-section">
     <div class="p-label">Zekerheid</div>
     <div class="segment" role="group" aria-label="Zekerheid">
-      <button id="ptab-97"  onclick="setP(97)">P97</button>
-      <button id="ptab-98"  onclick="setP(98)">P98</button>
-      <button id="ptab-99"  onclick="setP(99)">P99 ★</button>
-      <button id="ptab-999" onclick="setP(999)">P99.9</button>
+      <button id="keuze-99-40"  onclick="setKeuze('99-40')"><span class="k-naam">Defensief</span><span class="k-p">P99 · 40%</span></button>
+      <button id="keuze-99-75"  onclick="setKeuze('99-75')"><span class="k-naam">Standaard</span><span class="k-p">P99 · 75% ★</span></button>
+      <button id="keuze-999-75" onclick="setKeuze('999-75')"><span class="k-p">P99,9 · 75%</span></button>
     </div>
+    <p class="keuze-zin" id="keuze-zin"></p>
   </div>
   <div class="tip" id="verplicht-tip" style="display:none;"></div>
 </section>
@@ -241,14 +250,18 @@ footer { text-align: center; font-size: 15px; color: var(--tekst2); margin-top: 
     <h4>Lage VSTOXX is niet "veilig"</h4>
     Bij lage VSTOXX zijn premies laag — je schrijft dichter bij de koers om rendement te halen. De 4% OTM-vloer beschermt je bij gewone correcties die niets met crisis te maken hebben.
   </div>
-  <button class="uitleg-toggle" onclick="toggleUitleg('u5')">▶ P97 / P98 / P99 / P99.9: wat betekent het?</button>
+  <button class="uitleg-toggle" onclick="toggleUitleg('u5')">▶ Defensief, Standaard of P99,9: wat is het verschil?</button>
   <div class="uitleg-body" id="u5">
-    <h4>Statistische veiligheid</h4>
-    P99 betekent: 99% van de weken beweegt de markt (O→Low/High) minder dan jouw strike. In 1% van de weken wordt de strike geraakt. P97 = 3% kans, P98 = 2% kans. Voor P99.9 is het raakrisico <strong>niet berekend</strong> — de tool toont daar bewust een streepje in plaats van een getal.
-    <h4>P99 is het systeem-advies</h4>
-    Dat is gemeten, geen voorkeur. Over de zeventien weken mei t/m september 2026 lag het P-equivalent van de feitelijk geschreven strike <strong>veertien keer tussen P98,5 en P99,5</strong>. Daarnaast levert P99 met de PUT-exitregel over 695 weken het hoogste resultaat. P98 blijft gewoon selecteerbaar en is geïnterpoleerd tussen P97 en P99. P99.9 is geëxtrapoleerd — statistisch niet direct onderbouwd, puur als diepste anker, en uitsluitend bedoeld als handmatige Trump-modus bij een aangekondigd binair risico.
-    <h4>Rendement vs. veiligheid</h4>
-    P97 = meer premie, iets meer risico. P99.9 = minimale premie, maximale veiligheid. Keuze is altijd aan jou.
+    <h4>P99 en P99,9</h4>
+    P99: de strike ligt zo ver weg dat de index in 99 van de 100 vergelijkbare weken sinds 2007 niet dieper zakte. P99,9 ligt nog verder weg. P99,9 is een <strong>schatting</strong>, geen meting.
+    <h4>Defensief · P99 · 40%</h4>
+    Voor een week waarin je niet kunt opletten, bijvoorbeeld op vakantie. Hooguit 40% marge: minder contracten, minder premie, een kleinere klap. De ochtendregel blijft gelden.
+    <h4>Standaard · P99 · 75% ★</h4>
+    Het advies, en wat Sven zelf elke week doet.
+    <h4>P99,9 · 75%</h4>
+    Voor een week met een bekend risico of een slecht onderbuikgevoel door het nieuws. De strike ligt verder van de koers: minder premie per contract. Hooguit 75% marge, na een sprong 60%.
+    <h4>Defensief of P99,9 · 75%?</h4>
+    Bij Defensief zet je minder marge in. Daardoor grijpt Saxo pas in als de index al onder je strike staat. Bij P99,9 · 75% ligt de strike verder weg, maar grijpt Saxo in vlak boven die strike. In een gewone week ligt de rode kaart van Defensief daardoor verder van je instapkoers. In een week na een sprong liggen de twee ongeveer even ver. De rode kaart van jouw keuze staat op de advieskaart.
   </div>
 </details>
 
@@ -583,8 +596,33 @@ function pFloatLabel(pf) {
 // Default P99 (B3). exitModus en slotHandmatig zijn in v12.0 FYSIEK verwijderd met
 // het positieblok (B78).
 let activeP      = 99;
+// v12.4 E (CEO-GO 29-11-2026 14:33): drie keuzes. activeP volgt de keuze (99 of 999): de advieskaart en de tabel
+// "alle P-niveaus" lezen hem. Bewaakt: P97 en P98 zijn geen keuze meer (alleen informatie in Strike checken en Achtergrond).
+const KEUZES = [
+  { id: '99-40',  p: 99,  marge: 0.40, naam: 'Defensief',
+    zin: 'Defensief: voor een week waarin je niet kunt opletten, bijvoorbeeld op vakantie. Hooguit 40% marge: minder contracten, minder premie, een kleinere klap. De ochtendregel blijft gelden.' },
+  { id: '99-75',  p: 99,  marge: 0.75, naam: 'Standaard',
+    zin: 'Standaard: het advies, en wat Sven zelf elke week doet.' },
+  { id: '999-75', p: 999, marge: 0.75, naam: 'P99,9',
+    zin: 'Voor een week met een bekend risico of een slecht onderbuikgevoel door het nieuws. De strike ligt verder van de koers: minder premie per contract. Hooguit 75% marge, na een sprong 60%.' },
+];
+const KEUZE_START = '99-75';
+let activeKeuze  = KEUZE_START;
+function keuzeNu() { return KEUZES.find(k => k.id === activeKeuze) || KEUZES.find(k => k.id === KEUZE_START); }
+// De norm van je keuze = de kleinste van je knop en de spelregel (75%, na een sprong 60%). Bewaakt: zonder bekende
+// spelregelnorm (sloten niet compleet) blijft de norm null — de knop maakt er nooit stil 40% of 75% van.
+function keuzeNorm(nm) {
+  if (nm.norm === null) return nm;
+  const k = keuzeNu();
+  return Object.assign({}, nm, { norm: Math.min(k.marge, nm.norm), keuze: k });
+}
+// "40% (Defensief)" als je knop lager ligt dan de spelregel; anders dezelfde tekst als de spelregel ("75%", "60% (sprong)").
+function keuzeNormToon(nm) {
+  const spel = nm.sprong ? B10_NORM_SPRONG : B10_NORM_GEWOON;
+  return nm.norm < spel ? Math.round(nm.norm * 100) + '% (' + nm.keuze.naam + ')' : b10NormToon({ sprong: nm.sprong });
+}
 let activeToggle = 'put';
-// Bug #48 bewaakt: laadOp() roept setP() aan vóór de velden terugstaan, en setP()
+// Bug #48 bewaakt: laadOp() roept setKeuze() aan vóór de velden terugstaan, en setKeuze()
 // eindigt met slaOp(). Deze vlag zet slaOp() stil zolang laadOp() bezig is.
 let bezigMetLaden = false;
 // Herkomst per invoerveld: tijdstip van de laatste handmatige wijziging (ISO).
@@ -867,8 +905,17 @@ function maakAdviesKaart(a, strangle) {
     <div class="klein">exact ${fmt(a.raw, 1)} · ${richting}</div>
     <div class="afstand">${afstandTekst(a)}</div>
     ${badges ? `<div class="badges">${badges}</div>` : ''}
-    ${getallenRijen(a, strangle)}
+    ${adviesRijen(a, strangle)}
   </div>`;
+}
+// v12.4 E: getallenRijen blijft byte-gelijk, want Strike checken gebruikt hem en blijft op de spelregel (CEO 29-11-2026).
+// Op de advieskaart verandert alleen het label naar de norm van je keuze; het aantal is al met die norm gerekend.
+function adviesRijen(a, strangle) {
+  const h = getallenRijen(a, strangle);
+  if (strangle || !a.nm || !a.nm.keuze || a.nm.norm === null) return h;
+  const spel  = 'Max. contracten bij ' + b10NormToon({ sprong: a.nm.sprong });
+  const eigen = 'Max. contracten bij ' + keuzeNormToon(a.nm);
+  return spel === eigen ? h : h.replace(spel, eigen);
 }
 
 // ═══ INVOER LEZEN ═════════════════════════════════════════
@@ -904,12 +951,16 @@ function checkProtocol() {
 }
 
 // ═══ P EN KANT KIEZEN ═════════════════════════════════════
-function setP(p) {
-  activeP = p;
-  [97, 98, 99, 999].forEach(n => {
-    const el = document.getElementById('ptab-' + n);
-    if (el) el.className = (n === p ? 'aan' : '');
+function setKeuze(id) {
+  const k = KEUZES.find(x => x.id === id) || KEUZES.find(x => x.id === KEUZE_START);
+  activeKeuze = k.id;
+  activeP = k.p;
+  KEUZES.forEach(x => {
+    const el = document.getElementById('keuze-' + x.id);
+    if (el) el.className = (x.id === k.id ? 'aan' : '');
   });
+  const z = document.getElementById('keuze-zin');
+  if (z) z.textContent = k.zin;
   hertekenAlles();
   slaOp();
 }
@@ -994,8 +1045,9 @@ function bereken() {
   // v12.2 — B165: de norm van deze instap. Niet compleet = geen contractenadvies; strike, Exit en drempel blijven.
   const u  = b10Nu(vstoxx);
   const nm = b10Norm(u);
-  const put  = maakAdvies('put',  koers, vstoxx, kas, activeP, nm);
-  const call = maakAdvies('call', koers, vstoxx, kas, activeP, nm);
+  const nk = keuzeNorm(nm);   // v12.4 E: advieskaart = je keuze; Strike checken hieronder krijgt nm (de spelregel)
+  const put  = maakAdvies('put',  koers, vstoxx, kas, activeP, nk);
+  const call = maakAdvies('call', koers, vstoxx, kas, activeP, nk);
   if (put === null || call === null) {
     setHTML('result-main', '<div class="leeg">Geen advies: regimedata ontbreekt.</div>');
     setHTML('liq-inhoud', '');
@@ -1008,7 +1060,7 @@ function bereken() {
   const r = vstoxxRegime(vstoxx);
   const sprongRegel = nm.norm === null
     ? `<div class="regime-regel let">Geen contractenadvies: ${nm.reden}.</div>`
-    : `<div class="regime-regel">Sprong: ${b10SprongZin(u)} · hooguit ${Math.round(u.norm * 100)}% marge</div>`;
+    : `<div class="regime-regel">Sprong: ${b10SprongZin(u)} · hooguit ${Math.round(nk.norm * 100)}% marge${nk.norm < nm.norm ? ' (' + nk.keuze.naam + ')' : ''}</div>`;
   setHTML('result-main', `
     <div class="regime-regel">Koers ${koersToon(koers)} · VSTOXX ${vstoxxToon(vstoxx)} · regime ${r.naam}</div>
     ${sprongRegel}
@@ -1315,7 +1367,7 @@ function slaOp() {
   try {
     const lees = id => document.getElementById(id)?.value;
     const data = {
-      p: activeP, toggle: activeToggle,
+      p: activeP, keuze: activeKeuze, toggle: activeToggle,
       koers: lees('koers'), vstoxx: lees('vstoxx'), kas: lees('kas'),
       strike_check: lees('strike-check'),
       herkomst: herkomst,
@@ -1332,9 +1384,14 @@ function laadOp() {
     if (!raw) { updateLsBalk(null); return false; }
     const data = JSON.parse(raw);
     bezigMetLaden = true;
-    activeP = [97, 98, 99, 999].includes(data.p) ? data.p : 99;
+    // v12.4 E (CEO 29-11-2026): je keuze geldt alleen op de dag dat je hem koos; een nieuwe dag begint op Standaard.
+    // Bewaakt: een stand van v12.3 (alleen p) of een keuze die niet meer bestaat (P97, P98) begint ook op Standaard.
+    const t = new Date(data.tijdstip), vandaag = !isNaN(t) && t.toDateString() === new Date().toDateString();
+    const keuze = !vandaag ? KEUZE_START
+      : KEUZES.some(k => k.id === data.keuze) ? data.keuze
+      : data.p === 999 ? '999-75' : KEUZE_START;
     activeToggle = ['put', 'call', 'strangle'].includes(data.toggle) ? data.toggle : 'put';
-    setP(activeP);
+    setKeuze(keuze);
     if (data.koers)        document.getElementById('koers').value        = data.koers;
     if (data.vstoxx)       document.getElementById('vstoxx').value       = data.vstoxx;
     if (data.kas)          document.getElementById('kas').value          = data.kas;
@@ -1357,8 +1414,8 @@ function wisInvoer() {
   });
   herkomst = { koers: null, vstoxx: null, kas: null };
   activeToggle = 'put';
-  bezigMetLaden = true;    // setP() mag de lege stand niet als nieuwe invoer bewaren
-  setP(99);
+  bezigMetLaden = true;    // setKeuze() mag de lege stand niet als nieuwe invoer bewaren
+  setKeuze(KEUZE_START);
   bezigMetLaden = false;
   updateLsBalk(null);
 }
@@ -1402,7 +1459,7 @@ window.addEventListener('DOMContentLoaded', () => {
   checkProtocol();
   tekenVasteRegels();
   bouwRegimeTabel();
-  if (!laadOp()) { bezigMetLaden = true; setP(99); bezigMetLaden = false; }
+  if (!laadOp()) { bezigMetLaden = true; setKeuze(KEUZE_START); bezigMetLaden = false; }
   b10VangnetLaden();
   laadB10();
 });
