@@ -284,7 +284,7 @@ body.uitgelogd .tabbalk button[data-tab=vrijdag],body.uitgelogd .tabbalk button[
         <div class="veld">
           <label for="vx" id="vx-l">VSTOXX nu</label>
           <input id="vx" inputmode="decimal" autocomplete="off" placeholder="typ VSTOXX">
-          <div class="hulp" id="vx-h"><a href="https://stoxx.com/index/v2tx/" target="_blank" rel="noopener">VSTOXX op stoxx.com</a></div>
+          <div class="hulp" id="vx-h"><a href="https://live.deutsche-boerse.com/indices/euro-stoxx-50-volatility-vstoxx?mic=XFRA" target="_blank" rel="noopener">VSTOXX op Börse Frankfurt</a></div>
         </div>
       </div>
       <div class="moment"><span id="momtxt"></span><button type="button" id="simknop" aria-expanded="false">ander moment</button></div>
@@ -301,7 +301,7 @@ body.uitgelogd .tabbalk button[data-tab=vrijdag],body.uitgelogd .tabbalk button[
     <ul class="waarom" id="waarom"></ul>
     <div class="gisteren" id="gisteren">
       <div class="veld"><label for="gk">Slot gisteren</label><input id="gk" inputmode="decimal" autocomplete="off" placeholder="6.020"><div class="hulp" id="gk-h"></div></div>
-      <div class="veld"><label for="gv">VSTOXX-slot gisteren</label><input id="gv" inputmode="decimal" autocomplete="off" placeholder="24,1"><div class="hulp" id="gv-h"><a href="https://stoxx.com/index/v2tx/" target="_blank" rel="noopener">VSTOXX op stoxx.com</a></div></div>
+      <div class="veld"><label for="gv">VSTOXX-slot gisteren</label><input id="gv" inputmode="decimal" autocomplete="off" placeholder="24,1"><div class="hulp" id="gv-h"><a href="https://live.deutsche-boerse.com/indices/euro-stoxx-50-volatility-vstoxx?mic=XFRA" target="_blank" rel="noopener">VSTOXX op Börse Frankfurt</a></div></div>
     </div>
   </section>
 
@@ -343,7 +343,7 @@ body.uitgelogd .tabbalk button[data-tab=vrijdag],body.uitgelogd .tabbalk button[
     <div style="margin-top:10px;font-size:15px" id="wp-vstoxx"></div>
   </div>
   <div class="wp-k" id="wp-b-avond"><h3>Elke avond, ma–do, na 17:30 <span class="wp-tag">NU</span></h3>
-    <div class="wp-r"><span class="a">Eén keer kijken: het slot van de index en het slot van de VSTOXX.</span><span><a href="https://stoxx.com/index/v2tx/" target="_blank" rel="noopener">VSTOXX-slot op stoxx.com</a></span></div>
+    <div class="wp-r"><span class="a">Eén keer kijken: het slot van de index en het slot van de VSTOXX.</span><span><a href="https://live.deutsche-boerse.com/indices/euro-stoxx-50-volatility-vstoxx?mic=XFRA" target="_blank" rel="noopener">VSTOXX-slot op Börse Frankfurt</a></span></div>
     <div class="wp-r"><span>De index sluit boven <b data-x="exit"></b></span><span>Niets doen. Morgenavond weer.</span></div>
     <div class="wp-r"><span>De index sluit op of onder <b data-x="exit"></b>, de VSTOXX sluit onder <b data-x="drempel"></b></span><span>Niets doen. De koers is dichtbij, maar de markt is niet in paniek.</span></div>
     <div class="wp-r"><span>De index sluit op of onder <b data-x="exit"></b> én de VSTOXX op of boven <b data-x="drempel"></b></span><span><b style="color:var(--let)">Signaal.</b> Morgenochtend om 09:05 de index aflezen.</span></div>
@@ -536,7 +536,7 @@ body.uitgelogd .tabbalk button[data-tab=vrijdag],body.uitgelogd .tabbalk button[
   <section class="sb-kaart hi-leeg"><h2>Grootste sprong vrijdagslot → maandagopening</h2><p class="hi-noot">Komt later. Onze data kent de echte maandagopening nog niet.</p></section>
   <section class="sb-kaart hi-leeg"><h2>Trump-o-meter</h2><p class="hi-noot">Komt later, uit het huidige dashboard (eerst nalopen).</p></section>
   <section class="sb-kaart hi-leeg"><h2>Crisisweken: wat deed het algoritme?</h2><p class="hi-noot">Komt uit het crisisdossier: één regel per crisis. Het dossier zelf wordt een PDF.</p></section>
-  <p class="voet">Bron: weekkoersen Euro Stoxx 50 en VSTOXX (dashboard en database, t/m vr 9 okt 2026) · VSTOXX-dagslot (stoxx.com, t/m 11 sep 2026). Rekensom = eigen telling op deze koersen · P = model van het dashboard. Achteraf gemeten, geen garantie voor de toekomst.<br>Dashboard v20.7 · vaste data · niets gaat naar de database.</p>
+  <p class="voet">Bron: weekkoersen Euro Stoxx 50 en VSTOXX (dashboard en database, t/m vr 9 okt 2026) · VSTOXX-dagslot (STOXX, t/m 11 sep 2026). Rekensom = eigen telling op deze koersen · P = model van het dashboard. Achteraf gemeten, geen garantie voor de toekomst.<br>Dashboard v20.7 · vaste data · niets gaat naar de database.</p>
 </main></div>
 
 <!-- TABBALK (B104): Wat als en Als dit, dan dat zijn géén tabbladen -->
@@ -816,7 +816,7 @@ function hulp(id,basis,st,mom){
  const h=$(id+'-h');if(!h)return;
  if(st==='onleesbaar'){h.className='hulp fout';h.textContent=id==='idx'||id==='gk'?'Niet te lezen. Typ bv. 6.105 of 6105,4':'Niet te lezen. Typ bv. 24,1';return}
  h.className='hulp';
- if(id==='vx'||id==='gv'){h.innerHTML=(ingevuld[id]&&id==='vx'?'ingevuld '+ingevuld[id]+' · ':'')+(basis?esc(basis)+' · ':'')+'<a href="https://stoxx.com/index/v2tx/" target="_blank" rel="noopener">VSTOXX op stoxx.com</a>';return}
+ if(id==='vx'||id==='gv'){h.innerHTML=(ingevuld[id]&&id==='vx'?'ingevuld '+ingevuld[id]+' · ':'')+(basis?esc(basis)+' · ':'')+'<a href="https://live.deutsche-boerse.com/indices/euro-stoxx-50-volatility-vstoxx?mic=XFRA" target="_blank" rel="noopener">VSTOXX op Börse Frankfurt</a>';return}
  h.textContent=(ingevuld[id]&&id==='idx'?'ingevuld '+ingevuld[id]+' · ':'')+basis;
 }
 function rijHTML(v,a,cls,sub){return '<div class="rij"><span class="v">'+v+'</span><span class="a '+cls+'">'+a+(sub?'<span class="sub">'+sub+'</span>':'')+'</span></div>'}
@@ -965,7 +965,7 @@ function tekenWP(){
  $('wp-vr-kop').textContent='Vrijdag '+dm(EXP);
  const L=[['Slot '+datum(POS.datum),nf(SLOT,1),'—'],['Exit',nf(EXIT_T,1),afst(SLOT,EXIT_T)],['Saxo liquideert',saxoToon(),SAXO_T==null?'—':afst(SLOT,SAXO_T)],['Strike',kf(K),afst(SLOT,K)]];
  $('wp-ladder').innerHTML='<span></span><span class="d">Koers</span><span class="d">vanaf slot</span>'+L.map(r=>'<span>'+r[0]+'</span><span class="g">'+r[1]+'</span><span class="d">'+r[2]+'</span>').join('');
- $('wp-vstoxx').innerHTML='VSTOXX: slot <b>'+vf(V_SLOT)+'</b> · drempel <b>'+vf(DREMPEL)+'</b> (slot + 4) · alarm <b>40</b> · <a href="https://stoxx.com/index/v2tx/" target="_blank" rel="noopener">stoxx.com</a>';
+ $('wp-vstoxx').innerHTML='VSTOXX: slot <b>'+vf(V_SLOT)+'</b> · drempel <b>'+vf(DREMPEL)+'</b> (slot + 4) · alarm <b>40</b> · <a href="https://live.deutsche-boerse.com/indices/euro-stoxx-50-volatility-vstoxx?mic=XFRA" target="_blank" rel="noopener">Börse Frankfurt</a>';
  document.querySelectorAll('#wp [data-x="exit"]').forEach(e=>e.textContent=nf(EXIT_T,1));
  document.querySelectorAll('#wp [data-x="drempel"]').forEach(e=>e.textContent=vf(DREMPEL));
  document.querySelectorAll('#wp [data-x="saxo"]').forEach(e=>e.textContent=saxoToon());
@@ -1296,7 +1296,7 @@ function vrB10(vd,v1625){
 const VR_SOORT={'vr-slot':'bedrag','vr-vslot':'decimaal','vr-instap':'bedrag','vr-v1625':'decimaal','vr-strike':'bedrag','vr-n':'heel','vr-prem':'decimaal','vr-marge':'decimaal','vr-kas':'bedrag'};
 // v20.1: neutrale voorbeelden voor de schrijfwijze, nooit een echte week of kas (CEO 11-10-2026)
 const VR_VOORBEELD={'vr-slot':'6.200,5','vr-vslot':'19,3','vr-instap':'6.205','vr-v1625':'19,3','vr-strike':'5800','vr-n':'120','vr-prem':'1,80','vr-marge':'75','vr-kas':'250.000,00'};
-const VSTOXX_LINK='<a href="https://stoxx.com/index/v2tx/" target="_blank" rel="noopener">VSTOXX op stoxx.com</a>';
+const VSTOXX_LINK='<a href="https://live.deutsche-boerse.com/indices/euro-stoxx-50-volatility-vstoxx?mic=XFRA" target="_blank" rel="noopener">VSTOXX op Börse Frankfurt</a>';
 const vrHerkomst={};                               // B97: velden die uit de rekentool komen
 const vrLeeg={};                                   // v20.3: Aanpassen kon dit veld niet invullen (staat niet in de database) → hulptekst zolang het leeg is
 let vrNieuw=false, vrOpgeslagen=0, vrAanpassen=false;

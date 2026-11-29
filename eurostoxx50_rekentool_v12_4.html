@@ -168,7 +168,7 @@ footer { text-align: center; font-size: 15px; color: var(--tekst2); margin-top: 
       <label for="vstoxx">VSTOXX om 16:25</label>
       <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="vstoxx" placeholder="bv. 18,25" oninput="veldGewijzigd('vstoxx')">
       <div class="herkomst" id="herkomst-vstoxx"></div>
-      <a class="klein" href="https://stoxx.com/index/v2tx/" target="_blank" rel="noopener">VSTOXX op stoxx.com</a>
+      <a class="klein" href="https://live.deutsche-boerse.com/indices/euro-stoxx-50-volatility-vstoxx?mic=XFRA" target="_blank" rel="noopener">VSTOXX op Börse Frankfurt</a>
     </div>
     <div class="veld" id="veld-kas">
       <label for="kas">Kas bij Saxo (€)</label>
@@ -1269,7 +1269,7 @@ function tekenB10Blok() {
   if (sleutel !== b10VeldenSleutel) {
     b10VeldenSleutel = sleutel;
     velden.innerHTML = zelf.map(iso => `<div class="veld">
-      <label for="b10-slot-${iso}">VSTOXX-slot van ${b10Datum(iso)} (stoxx.com)</label>
+      <label for="b10-slot-${iso}">VSTOXX-slot van ${b10Datum(iso)} (Börse Frankfurt)</label>
       <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="b10-slot-${iso}" placeholder="bv. 18,25">
       <div class="herkomst">telt alleen in de rekentool</div></div>`).join('');
     zelf.forEach(iso => {
@@ -1289,10 +1289,10 @@ function tekenB10Blok() {
   let h = '';
   if (s.status === 'laden') h = '<p>VSTOXX-sloten lezen…</p>';
   else {
-    if (s.status === 'fout') h += `<p class="let">De database is niet bereikbaar (${s.fout}). Typ de sloten hieronder over van stoxx.com, of <button class="tekstknop" onclick="laadB10()">probeer opnieuw</button>.</p>`;
+    if (s.status === 'fout') h += `<p class="let">De database is niet bereikbaar (${s.fout}). Typ de sloten hieronder over van <a href="https://live.deutsche-boerse.com/indices/euro-stoxx-50-volatility-vstoxx?mic=XFRA" target="_blank" rel="noopener">Börse Frankfurt</a>, of <button class="tekstknop" onclick="laadB10()">probeer opnieuw</button>.</p>`;
     if (u.status === 'verlopen') h += `<p class="let">Geen contractenadvies: ${b10OntbreektZin(u)}.</p>`;
     else if (u.status === 'onvolledig') {
-      if (u.gaten.length) h += `<p class="let">Geen contractenadvies: ${u.gaten.length === 1 ? 'één slot ontbreekt' : u.gaten.length + ' sloten ontbreken'} in de database. Typ ${u.gaten.length === 1 ? 'het' : 'ze'} hierboven over van stoxx.com.</p>`;
+      if (u.gaten.length) h += `<p class="let">Geen contractenadvies: ${u.gaten.length === 1 ? 'één slot ontbreekt' : u.gaten.length + ' sloten ontbreken'} in de database. Typ ${u.gaten.length === 1 ? 'het' : 'ze'} hierboven over van <a href="https://live.deutsche-boerse.com/indices/euro-stoxx-50-volatility-vstoxx?mic=XFRA" target="_blank" rel="noopener">Börse Frankfurt</a>.</p>`;
       if (u.later.length) h += `<p>Nog niet bekend: VSTOXX-sloten van ${u.later.map(i => b10Datum(i)).join(', ')}. Pas op ${b10Datum(s.peil)} is het advies compleet.</p>`;
     } else {
       h += `<p>Laagste slot ${b10Slot(u.b10)} (${b10Datum(u.b10Dag)}${u.rijen.find(r => r.iso === u.b10Dag).bron === 'vangnet' ? ', door jou getypt' : ''}) · grens ${b10Getal(B10_FACTOR, 2)} × ${b10Slot(u.b10)} = ${b10GrensToon(u)}</p>`;
