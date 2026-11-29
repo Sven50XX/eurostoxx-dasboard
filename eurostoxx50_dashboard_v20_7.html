@@ -177,6 +177,8 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .vk .velden{gap:10px 10px}
 .vk .veld input{font-size:24px;min-height:46px}
 .vk .veld.breed{grid-column:1/-1}
+.veld select{width:100%;font:600 17px/1.2 var(--tekst);color:var(--inkt);background:var(--veld);border:1px solid var(--lijn);border-radius:10px;padding:8px 10px;min-height:46px}   /* v20.7 E */
+.veld select:focus{outline:3px solid var(--info);outline-offset:1px;border-color:transparent}
 .vr-groot{font:700 30px/1.05 var(--cijfer);margin:2px 0 8px}
 .vr-zacht{font-size:14px;color:var(--zacht)}
 .vr-knop{display:block;width:100%;font:600 17px var(--tekst);color:var(--kaart);background:var(--inkt);border:0;border-radius:12px;padding:14px;margin-top:12px;cursor:pointer;min-height:50px}
@@ -366,7 +368,7 @@ body.uitgelogd .tabbalk button[data-tab=vrijdag],body.uitgelogd .tabbalk button[
     <div class="wp-r"><span>09:05, alleen na een signaal op donderdagavond</span><span>De ochtendtoets, zoals elke ochtend: staat de index om 09:05 op of onder <b data-x="exit"></b>, dan <b style="color:var(--rood)">alles terugkopen</b>.</span></div>
     <div class="wp-r"><span>Verder tot 12:00</span><span>Niets doen. Op vrijdag wordt er 's avonds niet gemeten.</span></div>
     <div class="wp-r"><span>Afrekening</span><span>Het gemiddelde van de index tussen 11:50 en 12:00. Ligt dat boven <b data-x="strike"></b>, dan is de premie volledig binnen.</span></div>
-    <div class="wp-r"><span>15:00–16:30, nieuwe instap</span><span>VSTOXX om 16:25 op of boven <b>35</b>: niet instappen. Anders: P99, alleen een PUT, hooguit 75% marge; na een sprong (VSTOXX om 16:25 op of boven 1,30 × het laagste VSTOXX-slot van de 10 beursdagen ervoor) hooguit 60%.</span></div>
+    <div class="wp-r"><span>15:00–16:30, nieuwe instap</span><span>VSTOXX om 16:25 op of boven <b>35</b>: niet instappen. Anders: alleen een PUT, met jouw keuze (Defensief P99 · 40%, Standaard P99 · 75% of P99,9 · 75%); na een sprong (VSTOXX om 16:25 op of boven 1,30 × het laagste VSTOXX-slot van de 10 beursdagen ervoor) hooguit 60% (bij Defensief blijft het 40%).</span></div>
     <div class="wp-r"><span>Na een vrijdag met instapverbod</span><span>Instappen mag; wees alert.</span></div>
   </div>
   <details class="wp-k" id="wp-waarom"><summary style="font:600 16px var(--tekst);cursor:pointer">Wat als de index overdag hard zakt?</summary>
@@ -428,6 +430,7 @@ body.uitgelogd .tabbalk button[data-tab=vrijdag],body.uitgelogd .tabbalk button[
     <div class="vk">
       <div class="vk-t">2 · Je instap van vandaag</div>
       <div class="velden">
+        <div class="veld breed"><label for="vr-keuze">Keuze</label><select id="vr-keuze"><option value="99-40">Defensief · P99 · 40%</option><option value="99-75" selected>Standaard · P99 · 75% ★</option><option value="999-75">P99,9 · 75%</option></select><div class="hulp" id="vr-keuze-h"></div></div>
         <div class="veld"><label for="vr-instap">Instapkoers</label><input id="vr-instap" inputmode="decimal" autocomplete="off" placeholder="typ koers"><div class="hulp" id="vr-instap-h"></div></div>
         <div class="veld"><label for="vr-v1625">VSTOXX 16:25</label><input id="vr-v1625" inputmode="decimal" autocomplete="off" placeholder="typ VSTOXX"><div class="hulp" id="vr-v1625-h"></div></div>
         <div class="veld"><label for="vr-strike">PUT-strike</label><input id="vr-strike" inputmode="decimal" autocomplete="off" placeholder="typ strike"><div class="hulp" id="vr-strike-h"></div></div>
@@ -551,6 +554,8 @@ body.uitgelogd .tabbalk button[data-tab=vrijdag],body.uitgelogd .tabbalk button[
 <script>
 // v20.7 (projectchat sessie 112, CEO-GO 29-11-2026): bouwronde volgens claude/BOUWPLAN_keuzes_v12_4_v20_7_s112.md
 // (A Börse-link · B label marge · C margenoemer bug #115 · D Vrijdag-sloten uit de database · E keuzeveld).
+// E (projectchat sessie 114, CEO-GO 29-11-2026 14:33): Vrijdag-veld Keuze (Defensief P99 · 40% · Standaard P99 · 75% · P99,9 · 75%),
+// voorgevuld uit rekentool v12.4; de controle rekent met min(keuze ; spelregel); Bewaar zet de keuze in posities.profiel.
 // v20.6 (projectchat sessie 104, CEO-GO 27-10-2026 20:45): 's Avonds (ma–do na 17:30) vult Deze week het slot van vandaag zelf
 // in uit index_dagkoersen en vstoxx_dagkoersen (de aanvoer van 18:30), met de bron eronder. Wat je zelf typt, wint. Geen rij van
 // vandaag (of opgeslagen vóór 17:35) = veld leeg met de reden, nooit het slot van gisteren. Overdag en 's ochtends ongewijzigd.
@@ -1309,6 +1314,14 @@ const VR_SOORT={'vr-slot':'bedrag','vr-vslot':'decimaal','vr-instap':'bedrag','v
 // v20.1: neutrale voorbeelden voor de schrijfwijze, nooit een echte week of kas (CEO 11-10-2026)
 const VR_VOORBEELD={'vr-slot':'6.200,5','vr-vslot':'19,3','vr-instap':'6.205','vr-v1625':'19,3','vr-strike':'5800','vr-n':'120','vr-prem':'1,80','vr-marge':'75','vr-kas':'250.000,00'};
 const VSTOXX_LINK='<a href="https://live.deutsche-boerse.com/indices/euro-stoxx-50-volatility-vstoxx?mic=XFRA" target="_blank" rel="noopener">VSTOXX op Börse Frankfurt</a>';
+// v20.7 E (CEO-GO 29-11-2026 14:33): de keuze van rekentool v12.4. Norm = min(keuze ; spelregel 75%, na een sprong 60%).
+// profiel = de waarde in posities.profiel. Bewaakt: alleen deze drie waarden of null gaan naar de database.
+const VR_KEUZE={'99-40':{marge:0.40,naam:'Defensief',profiel:'P99-40'},'99-75':{marge:0.75,naam:'Standaard',profiel:'P99-75'},'999-75':{marge:0.75,naam:'P99,9',profiel:'P999-75'}};
+const VR_KEUZE_START='99-75';
+// Bewaakt: een positie van vóór E (profiel null) was altijd 75% → Standaard; een onbekende waarde ook (nooit stil 40%).
+const keuzeVanProfiel=pr=>Object.keys(VR_KEUZE).find(k=>VR_KEUZE[k].profiel===pr)||VR_KEUZE_START;
+let vrKeuzeHand=false,vrKeuzeHerkomst=null;        // jij koos zelf (wint) / de keuze kwam uit de rekentool ({waarde,tijd})
+const vrKeuze=()=>VR_KEUZE[$('vr-keuze').value]?$('vr-keuze').value:VR_KEUZE_START;
 const vrHerkomst={};                               // B97: velden die uit de rekentool komen
 const vrLeeg={};                                   // v20.3: Aanpassen kon dit veld niet invullen (staat niet in de database) → hulptekst zolang het leeg is
 let vrNieuw=false, vrOpgeslagen=0, vrAanpassen=false;
@@ -1345,7 +1358,7 @@ function vrControle(x,stOk,vrDatum){
  if(!(kasApp-netto>0))fouten.push('De kas is kleiner dan je premie. Klopt de kas?');
  if(!(Kn<slot))fouten.push('De strike ligt niet onder het indexslot.');
  if(fouten.length)return{ok:false,html:'<div class="vr-fout">'+fouten.join('<br>')+'</div>'};
- const positie={datum:vrDatum,K:Kn,n:n,premie:p,instap:S,slot:slot,vslot:vs,v1625:x['vr-v1625'],marge:mg,kasApp:kasApp,bron:'vrijdag'};
+ const positie={datum:vrDatum,K:Kn,n:n,premie:p,instap:S,slot:slot,vslot:vs,v1625:x['vr-v1625'],marge:mg,kasApp:kasApp,bron:'vrijdag',keuze:vrKeuze()};
  // rekenen met dezelfde functies als Deze week: tijdelijk de nieuwe positie zetten, daarna de oude terug
  const oud=POS;zetPositie(positie);
  const pf=pSlotPut(SLOT,V_SLOT,K),vloer=Math.floor(INSTAP*0.96/5)*5;
@@ -1359,9 +1372,10 @@ function vrControle(x,stOk,vrDatum){
  if(K>vloer)h+='<tr><td colspan="2" class="vr-fout">Te dicht bij de koers · niet boven '+kf(vloer)+' (4% is de minimale afstand)</td></tr>';
  // v20.5 — B165: de norm van deze instapvrijdag (75%, na een sprong 60%). Zonder de 10 sloten: norm onbekend, geen oordeel.
  const nb=vrB10(vrDatum,x['vr-v1625']);
- if(nb.u){const normPct=Math.round(nb.u.norm*100);
-  h+=R('Sprong',(nb.u.sprong?'ja':'nee')+' · hooguit '+normPct+'% marge<br><span class="vr-zacht">'+b10SprongZin(nb.u)+'</span>','regel');
-  if(mg>normPct)h+=R('Marge bij Saxo',nf(mg,1)+'% · <span style="color:var(--let)">boven de norm van '+b10NormToon(nb.u)+'</span>','feit')}
+ // v20.7 E: de norm van je keuze = de kleinste van je keuze en de spelregel; bij Defensief staat de naam erbij.
+ if(nb.u){const kz=VR_KEUZE[positie.keuze],kn=Math.min(kz.marge,nb.u.norm),eigen=kn<nb.u.norm,normPct=Math.round(kn*100);
+  h+=R('Sprong',(nb.u.sprong?'ja':'nee')+' · hooguit '+normPct+'% marge'+(eigen?' ('+kz.naam+')':'')+'<br><span class="vr-zacht">'+b10SprongZin(nb.u)+'</span>','regel');
+  if(mg>normPct)h+=R('Marge bij Saxo',nf(mg,1)+'% · <span style="color:var(--let)">boven de norm van '+(eigen?normPct+'% ('+kz.naam+')':b10NormToon(nb.u))+'</span>','feit')}
  else h+=R('Sprong','norm onbekend: '+nb.reden,'regel');
  h+=R('Exit',nf(EXIT_T,1)+'<br><span class="vr-zacht">'+afst(SLOT,EXIT_T)+' vanaf slot</span>','regel');
  h+=R('VSTOXX-drempel',vf(DREMPEL)+'<br><span class="vr-zacht">slot + 4</span>','regel');
@@ -1370,7 +1384,9 @@ function vrControle(x,stOk,vrDatum){
  zetPositie(oud);
  return{ok:true,html:h,positie:positie};
 }
-function vrBereken(){const {x,st}=vrLees();for(const id in VR_SOORT)vrHulp(id,st[id]);
+function vrKeuzeHulp(){const h=$('vr-keuze-h');h.className='hulp';
+ h.textContent=vrKeuzeHerkomst&&$('vr-keuze').value===vrKeuzeHerkomst.waarde?'uit de rekentool, '+vrKeuzeHerkomst.tijd+' · klopt dit?':''}
+function vrBereken(){const {x,st}=vrLees();for(const id in VR_SOORT)vrHulp(id,st[id]);vrKeuzeHulp();
  const ok=Object.values(st).every(s=>s==='ok');const c=vrControle(x,ok,vrDatum());$('vr-week').innerHTML=c.html;return c}
 const vrDatum=()=>vrAanpassen?new Date(POS.datum):new Date(EXP.getFullYear(),EXP.getMonth(),EXP.getDate());
 // ================= v20.7 D · VRIJDAG: HET SLOT VAN DE INSTAPVRIJDAG UIT DE DATABASE (CEO-GO 29-11-2026 14:03) =================
@@ -1406,6 +1422,8 @@ function vrVoorvullen(){
  let rt=null;try{rt=JSON.parse(localStorage.getItem('oesx_rekentool_v12')||'null')}catch(e){rt=null}
  if(!rt||!rt.tijdstip)return;const t=new Date(rt.tijdstip);if(isNaN(t)||sleutel(t)!==sleutel(vrDatum()))return;
  [['vr-instap',rt.koers],['vr-v1625',rt.vstoxx]].forEach(([id,w])=>{if(w&&String(w).trim()!==''&&$(id).value===''){$(id).value=String(w).trim();vrHerkomst[id]={waarde:$(id).value,tijd:tijd(t)}}});
+ // v20.7 E: de keuze van die middag, tenzij je zelf al koos. Bewaakt: alleen een van de drie keuzes (rekentool v12.3 kende er geen).
+ if(!vrKeuzeHand&&!vrAanpassen&&VR_KEUZE[rt.keuze]){$('vr-keuze').value=rt.keuze;vrKeuzeHerkomst={waarde:rt.keuze,tijd:tijd(t)}}
 }
 function tekenVrijdag(){
  const d=nu(),st=vrStand(d);
@@ -1430,9 +1448,10 @@ function tekenVrijdag(){
 }
 let vrVorige=null;
 Object.keys(VR_SOORT).forEach(id=>$(id).addEventListener('input',()=>{if(VR_AV[id]){vrHand[id]=sleutel(vrDatum());delete vrAuto[id]}$('vr-bewaar-h').textContent='';$('vr-bewaar-h').className='hulp';vrVraagDicht();vrBereken()}));
+$('vr-keuze').addEventListener('change',()=>{vrKeuzeHand=true;$('vr-bewaar-h').textContent='';$('vr-bewaar-h').className='hulp';vrVraagDicht();vrBereken()});   // v20.7 E
 $('vr-oefen-moment').onclick=()=>{kiesMoment(new Date(EXP.getFullYear(),EXP.getMonth(),EXP.getDate(),17,45));tab('vrijdag')};
 $('vr-oefen-vul').onclick=()=>{const O=POS_START,v={'vr-slot':kf(O.slot),'vr-vslot':vf(O.vslot),'vr-instap':kf(O.instap),'vr-v1625':vf(O.v1625),'vr-strike':String(O.K),'vr-n':String(O.n),'vr-prem':nf(O.premie,2),'vr-marge':String(O.marge),'vr-kas':getal(O.kasApp)?O.kasApp.toLocaleString('nl-NL',{minimumFractionDigits:2}):''};
- for(const id in v){$(id).value=v[id];delete vrHerkomst[id]}$('vr-bewaar-h').textContent='';vrBereken()};
+ for(const id in v){$(id).value=v[id];delete vrHerkomst[id]}$('vr-keuze').value=VR_KEUZE[O.keuze]?O.keuze:VR_KEUZE_START;vrKeuzeHand=true;vrKeuzeHerkomst=null;$('vr-bewaar-h').textContent='';vrBereken()};
 // Eén knop. Blokkeert tijdens het opslaan (#103): twee snelle tikken bewaren één keer.
 // v20.2 (bug #107): komt de modelmarge van de nieuwe positie op het slot boven 100%, dan eerst "Klopt deze kas?".
 // Alleen "Ja, klopt" bewaart, en dan precies de positie waar de vraag over ging; elke nieuwe invoer sluit de vraag.
@@ -1457,6 +1476,7 @@ async function vrOpslaan(c){const b=$('vr-bewaar'),h=$('vr-bewaar-h');
    zetPositie(c.positie);vrNieuw=true;vrAanpassen=false;vrOpgeslagen++;
    klaar();
    ['idx','vx','gk','gv'].forEach(id=>{$(id).value='';delete ingevuld[id];delete avAuto[id];delete avHand[id]});
+   $('vr-keuze').value=VR_KEUZE_START;vrKeuzeHand=false;vrKeuzeHerkomst=null;   // v20.7 E: een nieuwe week begint op Standaard
    tekenAlles();tekenVrijdag();tekenData();window.scrollTo(0,0)};
  $('vr-melding').innerHTML='';
  if(TESTWEEK){setTimeout(wissel,600);return}
@@ -1491,6 +1511,7 @@ function vrVulVanPositie(){const P=POS,nl=x=>String(x).replace('.',',');
   'vr-prem':nf(P.premie,2),'vr-marge':nl(P.marge),'vr-kas':P.kasDatum===sleutel(P.datum)&&getal(P.kasApp)?P.kasApp.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2}):''};
  for(const id in v){$(id).value=v[id];delete vrHerkomst[id];delete vrLeeg[id]}
  for(const id in VR_AV){delete vrAuto[id];delete vrHand[id]}   // v20.7 D
+ $('vr-keuze').value=VR_KEUZE[P.keuze]?P.keuze:VR_KEUZE_START;vrKeuzeHand=true;vrKeuzeHerkomst=null;   // v20.7 E: de bewaarde keuze
  if(v['vr-vslot']==='')vrLeeg['vr-vslot']='staat niet in de weekdata van '+dm(P.datum)+' · typ hem · '+VSTOXX_LINK;
  if(v['vr-kas']==='')vrLeeg['vr-kas']='staat nog niet in de database voor '+dm(P.datum)+' · typ je kas na instap';
  $('vr-melding').innerHTML='';$('vr-bewaar-h').textContent='';$('vr-bewaar-h').className='hulp';
@@ -1847,7 +1868,7 @@ function rijNaarPositie(p,w){
  if(w&&getal(w.week_close)&&getal(w.vstoxx)){slot=w.week_close;vslot=w.vstoxx;bron='weekdata'}
  else if(getal(p.ref_vrijdag)){slot=p.ref_vrijdag;vslot=p.vstoxx_instap;bron='terugval'}   // B44/§22.3: terugval mag, nooit stil
  else throw new Error('het slot van '+datum(datumP)+' staat niet in de weekdata en niet bij je positie');
- return{datum:datumP,K:p.put_strike,n:p.contracten,premie:p.put_premie,instap:p.ref_koers,slot,vslot,v1625:p.vstoxx_instap,marge:p.margin_instap,kasApp:null,bron,call:p.call_strike};
+ return{datum:datumP,K:p.put_strike,n:p.contracten,premie:p.put_premie,instap:p.ref_koers,slot,vslot,v1625:p.vstoxx_instap,marge:p.margin_instap,kasApp:null,bron,call:p.call_strike,keuze:keuzeVanProfiel(p.profiel)};
 }
 let DB_RIJ=null;                                   // de rij uit posities zoals gelezen
 // v20.4: posities en posities_history alleen met de inlogsessie (sbMetLogin). user_weeks lezen blijft openbaar (marktkoersen).
@@ -2040,7 +2061,7 @@ async function maakSchrijfplan(pos){
  const pSlot=pSlotPut(yw.close,pos.vslot,pos.K);
  const positie={gebruiker:GEBRUIKER,datum:ddmm,ref_koers:pos.instap,put_strike:pos.K,put_premie:pos.premie,call_strike:null,call_premie:null,
   contracten:pos.n,expiratie:datumNaarDdmm(expVan(vr)),vstoxx_instap:pos.v1625,margin_instap:pos.marge,ref_vrijdag:yw.close,
-  profiel:null,p_slot_put:getal(pSlot)&&pSlot>=P_ORANJE?pSlot:null,p_slot_call:null,opgeslagen_op:nuIso};
+  profiel:VR_KEUZE[pos.keuze]?VR_KEUZE[pos.keuze].profiel:null,p_slot_put:getal(pSlot)&&pSlot>=P_ORANJE?pSlot:null,p_slot_call:null,opgeslagen_op:nuIso};
  // 3 · de week (v19.38 r4339–4455): Yahoo ma–vr, VSTOXX-slot uit stap 1 van het tabblad
  const week={gebruiker:GEBRUIKER,week_datum:weekSleutel(vr),week_open:yw.open,week_close:yw.close,week_high:yw.high,week_low:yw.low,vstoxx:pos.vslot,toegevoegd_op:nuIso};
  const rw=await sbFetch('user_weeks?select=week_close,vstoxx&gebruiker=eq.'+GEBRUIKER+'&week_datum=eq.'+encodeURIComponent(week.week_datum));
