@@ -168,7 +168,8 @@ const hulpTxt=(v,id)=>v.$(id+'-h').textContent;
   v.w.close()}
  // ---------- T17: bron wordt nooit als HTML gelezen ----------
  {const v=await open({vx:[Object.assign({},RIJ_V,{bron:'<img src=x id=boef>'})]});
-  t('T17 geen HTML uit de bron',!v.w.document.getElementById('boef')&&hulpTxt(v,'vx').includes('<img'),hulpTxt(v,'vx'));
+  // patch D: de bron wordt een vaste korte naam; tekst uit de database komt niet meer op het scherm
+  t('T17 geen HTML uit de bron',!v.w.document.getElementById('boef')&&hulpTxt(v,'vx').startsWith('slot di 27-10 · database · ')&&!hulpTxt(v,'vx').includes('<img'),hulpTxt(v,'vx'));
   v.w.close()}
  // ---------- T18: donderdagavond (morgen expiratie) ----------
  {const v=await open({klok:new Date(2026,9,29,19,0),idx:[Object.assign({},RIJ_I,{datum:'2026-10-29',opgeslagen_op:'2026-10-29T17:30:00Z'})],vx:[Object.assign({},RIJ_V,{datum:'2026-10-29',opgeslagen_op:'2026-10-29T17:30:00Z'})]});

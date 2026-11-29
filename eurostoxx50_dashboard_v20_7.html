@@ -421,7 +421,7 @@ body.uitgelogd .tabbalk button[data-tab=vrijdag],body.uitgelogd .tabbalk button[
     <div class="vk">
       <div class="vk-t">1 · Het slot van vandaag</div>
       <div class="velden">
-        <div class="veld"><label for="vr-slot">Indexslot</label><input id="vr-slot" inputmode="decimal" autocomplete="off" placeholder="typ slot"><div class="hulp" id="vr-slot-h">straks vanzelf van Yahoo</div></div>
+        <div class="veld"><label for="vr-slot">Indexslot</label><input id="vr-slot" inputmode="decimal" autocomplete="off" placeholder="typ slot"><div class="hulp" id="vr-slot-h"></div></div>
         <div class="veld"><label for="vr-vslot">VSTOXX-slot</label><input id="vr-vslot" inputmode="decimal" autocomplete="off" placeholder="typ VSTOXX"><div class="hulp" id="vr-vslot-h"></div></div>
       </div>
     </div>
@@ -747,7 +747,13 @@ const ingevuld={};                                 // tijdstip van invullen per 
 const AVSLOT={};                                   // 'jjjj-mm-dd' → {status:'laden'|'ok'|'fout', idx, vx, fout, t}
 const avAuto={},avHand={};                         // per veld: door het dashboard ingevuld (datum) / door jou aangeraakt
 const avAan=()=>simDatum==null&&(!TESTWEEK||window.OESX_TEST_AVSLOT===true);   // testhaak: de oefenweek leest normaal niets
-const avBron=b=>{const s=String(b||'').split(',')[0].trim();return s.toLowerCase()==='yahoo'?'Yahoo':(s||'database')};
+// v20.7 D (CEO-GO 29-11-2026 14:03): korte bronnaam. Bewaakt: sinds de storing van 11-11 staan er komma's binnen haakjes in de
+// kolom bron; het stuk tot de eerste komma gaf "Yahoo ^STOXX50E (chart-API". Alleen vaste woorden op het scherm, nooit tekst uit de database.
+const avBron=b=>{const s=String(b||'').trim(),l=s.toLowerCase();
+ if(l.startsWith('yahoo'))return 'Yahoo';
+ if(/^b(ö|oe)rse frankfurt/.test(l))return /^b(ö|oe)rse frankfurt \(voorlopig\)/.test(l)?'Börse Frankfurt (voorlopig)':'Börse Frankfurt';
+ if(l.startsWith('opgave ceo')||l.startsWith('dashboard-invoer ceo'))return 'jouw opgave (Börse)';
+ return 'database'};
 const avToon=x=>x.toLocaleString('nl-NL',{maximumFractionDigits:10});   // het getal uit de database, niet afgerond (de beslissing draait erop)
 const avNaSlot=(rij,dag)=>{const t=new Date(rij&&rij.opgeslagen_op),[j,m,d]=dag.split('-').map(Number);return !isNaN(t)&&t>=new Date(j,m-1,d,17,35)};  // 17:35 lokale tijd (ook Safari)
 function avRij(rijen,kol,dag){
@@ -768,7 +774,7 @@ function avZorg(dag){
  Promise.all([q('index_dagkoersen','index_slot'),q('vstoxx_dagkoersen','vstoxx_slot')])
   .then(([ri,rv])=>{AVSLOT[dag]={status:'ok',idx:avRij(ri,'index_slot',dag),vx:avRij(rv,'vstoxx_slot',dag),fout:null,t:Date.now()}},
         e=>{AVSLOT[dag]={status:'fout',idx:{w:null,reden:'fout'},vx:{w:null,reden:'fout'},fout:e.message,t:Date.now()}})
-  .then(()=>{if(POS)teken()});
+  .then(()=>{if(POS){teken();if($('v-vrijdag').classList.contains('aan'))tekenVrijdag()}});   // v20.7 D: ook Vrijdag
 }
 // Vult de lege, niet-aangeraakte velden; haalt een eigen invulling weg zodra het geen avond van die dag meer is.
 // Geeft true terug als er nu iets is ingevuld (dan wordt de avondmeting onthouden, zoals bij typen).
@@ -1322,8 +1328,9 @@ function vrHulp(id,status){
  if(status==='onleesbaar'){h.textContent=VR_SOORT[id]==='heel'?'Niet te lezen. Typ een heel getal, bv. '+VR_VOORBEELD['vr-n']:'Niet te lezen. Typ bv. '+VR_VOORBEELD[id];return}
  if(vrLeeg[id]&&$(id).value===''){h.innerHTML=vrLeeg[id];return}
  const rt=vrHerkomst[id]&&$(id).value===vrHerkomst[id].waarde?'uit de rekentool, '+vrHerkomst[id].tijd+' · klopt dit? ':'';
- if(id==='vr-vslot'||id==='vr-v1625'){h.innerHTML=(rt?rt+'· ':'')+VSTOXX_LINK;return}
- if(id==='vr-slot'){h.textContent='straks vanzelf van Yahoo';return}
+ if(id==='vr-vslot'){const a=vrAvHulp(id);h.innerHTML=(a?a+' · ':'')+VSTOXX_LINK;return}   // v20.7 D (vrHerkomst geldt hier nooit: alleen instap en 16:25)
+ if(id==='vr-v1625'){h.innerHTML=(rt?rt+'· ':'')+VSTOXX_LINK;return}
+ if(id==='vr-slot'){h.textContent=vrAvHulp(id);return}
  h.textContent=rt;
 }
 // De controle "Je week": één zuivere functie. in: de invoer · uit: {ok, fouten, html, positie}
@@ -1366,6 +1373,34 @@ function vrControle(x,stOk,vrDatum){
 function vrBereken(){const {x,st}=vrLees();for(const id in VR_SOORT)vrHulp(id,st[id]);
  const ok=Object.values(st).every(s=>s==='ok');const c=vrControle(x,ok,vrDatum());$('vr-week').innerHTML=c.html;return c}
 const vrDatum=()=>vrAanpassen?new Date(POS.datum):new Date(EXP.getFullYear(),EXP.getMonth(),EXP.getDate());
+// ================= v20.7 D · VRIJDAG: HET SLOT VAN DE INSTAPVRIJDAG UIT DE DATABASE (CEO-GO 29-11-2026 14:03) =================
+// Zelfde leesroute als Deze week (AVSLOT/avZorg: alleen een rij van die dag, opgeslagen na 17:35). Bewaakt:
+// · altijd de rij van de instapvrijdag (vrDatum), ook als je pas za of zo bewaart; nooit een andere dag;
+// · alleen een leeg veld dat je niet aanraakte; wat je typt of leegmaakt, wint;
+// · geen rij = leeg veld met de reden, nooit stil een ander getal en geen terugval op Yahoo;
+// · bij Aanpassen, op een geoefend moment en in de oefenweek: niets lezen.
+const VR_AV={'vr-slot':'idx','vr-vslot':'vx'};    // veld op Vrijdag → kolom in AVSLOT
+const vrAuto={},vrHand={};                         // per veld: door het dashboard ingevuld (dag) / door jou aangeraakt (dag)
+const vrAvAan=()=>avAan()&&!vrAanpassen;
+function vrAvVul(){
+ const dag=sleutel(vrDatum());
+ for(const id in VR_AV)if(vrAuto[id]&&vrAuto[id]!==dag){$(id).value='';delete vrAuto[id]}   // nooit het slot van een andere dag laten staan
+ if(!vrAvAan())return;
+ avZorg(dag);
+ const s=AVSLOT[dag];if(!s||s.status!=='ok')return;
+ for(const id in VR_AV){const r=s[VR_AV[id]];
+  if(r.w!=null&&vrHand[id]!==dag&&$(id).value.trim()===''){$(id).value=avToon(r.w);vrAuto[id]=dag}}
+}
+function vrAvHulp(id){
+ if(!vrAvAan())return '';
+ const vd=vrDatum(),dag=sleutel(vd),s=AVSLOT[dag],r=s&&s[VR_AV[id]];
+ if(vrAuto[id]===dag&&r&&r.w!=null)return 'slot '+datum(vd)+' · '+r.bron;
+ if($(id).value.trim()!=='')return 'jouw invoer';
+ if(!s||s.status==='laden')return 'slot van '+datum(vd)+' wordt gelezen…';
+ if(s.status==='fout')return 'database niet bereikbaar · typ het slot zelf';
+ if(vrHand[id]===dag&&r.w!=null)return 'je maakte het veld leeg · typ het slot';   // CEO 29-11-2026: zoals Deze week
+ return 'Nog niet binnen (komt rond 18:30). Typ hem zelf of probeer later opnieuw.';
+}
 // B97: instapkoers en VSTOXX 16:25 uit de rekentool van die middag, zelfde toestel en domein; alleen als het van de instapvrijdag is
 function vrVoorvullen(){
  let rt=null;try{rt=JSON.parse(localStorage.getItem('oesx_rekentool_v12')||'null')}catch(e){rt=null}
@@ -1385,7 +1420,7 @@ function tekenVrijdag(){
    $('vr-auto').textContent='Automatisch: datum '+dm(vd)+'-'+vd.getFullYear()+' · expiratie '+datum(expVan(vd))+', 12:00 · alleen PUT';
    $('vr-oefen-vul').textContent='Oefenen: vul je getallen van '+datum(POS_START.datum)+' in';
    $('vr-oefen-vul').style.display=vrAanpassen?'none':'';
-   vrVoorvullen();vrBereken()}
+   vrVoorvullen();vrAvVul();vrBereken()}
  if(st==='klaar'){
    $('vr-klaar-pos').textContent='PUT '+K+' × '+N_C;
    $('vr-klaar-txt').textContent='Je week loopt tot '+datum(EXP)+', 12:00. '+(TESTWEEK&&vrNieuw
@@ -1394,7 +1429,7 @@ function tekenVrijdag(){
      :'Je positie van '+dm(POS.datum)+' staat al in de database.')}
 }
 let vrVorige=null;
-Object.keys(VR_SOORT).forEach(id=>$(id).addEventListener('input',()=>{$('vr-bewaar-h').textContent='';$('vr-bewaar-h').className='hulp';vrVraagDicht();vrBereken()}));
+Object.keys(VR_SOORT).forEach(id=>$(id).addEventListener('input',()=>{if(VR_AV[id]){vrHand[id]=sleutel(vrDatum());delete vrAuto[id]}$('vr-bewaar-h').textContent='';$('vr-bewaar-h').className='hulp';vrVraagDicht();vrBereken()}));
 $('vr-oefen-moment').onclick=()=>{kiesMoment(new Date(EXP.getFullYear(),EXP.getMonth(),EXP.getDate(),17,45));tab('vrijdag')};
 $('vr-oefen-vul').onclick=()=>{const O=POS_START,v={'vr-slot':kf(O.slot),'vr-vslot':vf(O.vslot),'vr-instap':kf(O.instap),'vr-v1625':vf(O.v1625),'vr-strike':String(O.K),'vr-n':String(O.n),'vr-prem':nf(O.premie,2),'vr-marge':String(O.marge),'vr-kas':getal(O.kasApp)?O.kasApp.toLocaleString('nl-NL',{minimumFractionDigits:2}):''};
  for(const id in v){$(id).value=v[id];delete vrHerkomst[id]}$('vr-bewaar-h').textContent='';vrBereken()};
@@ -1455,6 +1490,7 @@ function vrVulVanPositie(){const P=POS,nl=x=>String(x).replace('.',',');
  const v={'vr-slot':kf(P.slot),'vr-vslot':P.bron==='weekdata'?vf(P.vslot):'','vr-instap':kf(P.instap),'vr-v1625':vf(P.v1625),'vr-strike':String(P.K),'vr-n':String(P.n),
   'vr-prem':nf(P.premie,2),'vr-marge':nl(P.marge),'vr-kas':P.kasDatum===sleutel(P.datum)&&getal(P.kasApp)?P.kasApp.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2}):''};
  for(const id in v){$(id).value=v[id];delete vrHerkomst[id];delete vrLeeg[id]}
+ for(const id in VR_AV){delete vrAuto[id];delete vrHand[id]}   // v20.7 D
  if(v['vr-vslot']==='')vrLeeg['vr-vslot']='staat niet in de weekdata van '+dm(P.datum)+' · typ hem · '+VSTOXX_LINK;
  if(v['vr-kas']==='')vrLeeg['vr-kas']='staat nog niet in de database voor '+dm(P.datum)+' · typ je kas na instap';
  $('vr-melding').innerHTML='';$('vr-bewaar-h').textContent='';$('vr-bewaar-h').className='hulp';
